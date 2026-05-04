@@ -1,21 +1,16 @@
 from pathlib import Path
 import re
 import sys
-
 import requests
-
 
 API_URL = "https://clashofclans.fandom.com/api.php"
 PAGE = "Soundtrack"
 OUT_DIR = Path("coc_soundtrack")
 USER_AGENT = "Mozilla/5.0 (soundtrack-downloader; personal use)"
 
-
 def chunks(items, size):
     for index in range(0, len(items), size):
         yield items[index : index + size]
-
-
 def get_soundtrack_titles(session):
     response = session.get(
         API_URL,
@@ -38,8 +33,6 @@ def get_soundtrack_titles(session):
             seen.add(title)
             titles.append(title)
     return titles
-
-
 def get_file_urls(session, titles):
     file_urls = {}
     for batch in chunks(titles, 50):
@@ -63,8 +56,6 @@ def get_file_urls(session, titles):
             else:
                 print(f"Missing media URL: {page.get('title')}", file=sys.stderr)
     return file_urls
-
-
 def download_file(session, title, url):
     filename = title.removeprefix("File:").replace(" ", "_")
     destination = OUT_DIR / filename
@@ -80,7 +71,6 @@ def download_file(session, title, url):
                 if chunk:
                     file.write(chunk)
     print(f"Downloaded: {filename}")
-
 
 def main():
     OUT_DIR.mkdir(exist_ok=True)
